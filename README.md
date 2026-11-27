@@ -1,23 +1,28 @@
-# Практика Python
+# Домашняя работа 5. Транспорт и наследование
 
-Домашние работы по Python. В каждой ветке есть решение, ход выполнения и команды запуска. В работах 1–3 выполнены 14 упражнений упрощённого варианта, работы 4 и 5 посвящены классам и наследованию.
+Доработал пакет `homework_05` из задания. Автомобиль и самолёт наследуют запуск и расход топлива, а двигатель и груз описаны отдельно.
 
-| Работа | Тема | Ветка |
-| --- | --- | --- |
-| 1 | Условия, циклы и строки | [homework-01-usloviya-i-cikly](https://github.com/ashermahonin/machine-learning-practice/tree/homework-01-usloviya-i-cikly) |
-| 2 | Списки и словари | [homework-02-kollekcii](https://github.com/ashermahonin/machine-learning-practice/tree/homework-02-kollekcii) |
-| 3 | Функции и аргументы | [homework-03-funkcii](https://github.com/ashermahonin/machine-learning-practice/tree/homework-03-funkcii) |
-| 4 | Классы медиафайлов и хранилищ | [homework-04-mediafaily](https://github.com/ashermahonin/machine-learning-practice/tree/homework-04-mediafaily) |
-| 5 | Транспорт и наследование | [homework-05-transport](https://github.com/ashermahonin/machine-learning-practice/tree/homework-05-transport) |
+## Как выполнял
 
-## Как открыть работу
+1. В [base.py](homework_05/base.py) добавил в `Vehicle` вес, топливо, расход топлива и состояние запуска. `start()` заводит транспорт, если в баке есть топливо. `move()` умножает расстояние на расход за единицу расстояния и вычитает результат из запаса. Поездка может израсходовать бак целиком.
+2. В [engine.py](homework_05/engine.py) описал `Engine` как датакласс с объёмом и числом поршней. В [car.py](homework_05/car.py) добавил в `Car` метод `set_engine()`, который ставит или заменяет двигатель у конкретной машины. Инициализатор взял у `Vehicle`.
+3. В [plane.py](homework_05/plane.py) расширил инициализатор `Plane` параметром `max_cargo`. `load_cargo()` складывает вес нового груза с уже загруженным. `remove_all_cargo()` очищает отсек и возвращает вес выгруженного груза.
+4. В [exceptions.py](homework_05/exceptions.py) выделил три ошибки. `LowFuelError` означает, что для запуска нет топлива, `NotEnoughFuel` возникает, когда топлива не хватает на поездку, `CargoOverload` сообщает о перегрузе. При ошибке запас топлива и вес груза сохраняют прежние значения.
+
+На границе бака или грузового отсека учёл погрешность дробных чисел: например, `3 * 0.1` в Python чуть больше `0.3`. Отрицательное расстояние или вес добавляемого груза вызывают `ValueError`.
+
+## Запуск
+
+Из корня репозитория, Python 3.10 или новее.
 
 ```bash
-git clone git@github.com:ashermahonin/machine-learning-practice.git
-cd machine-learning-practice
-git switch homework-01-usloviya-i-cikly
+git switch homework-05-transport
+python3 -m homework_05
+python3 proverka.py
 ```
 
-Для другой работы укажи её ветку. В каждой ветке README содержит ход выполнения, примеры и команды запуска. Проверка запускается командой `python3 proverka.py`.
+В примере автомобиль проезжает 120 км и расходует весь бак. Самолёт загружается ровно до 800 кг. Попытка добавить ещё килограмм вызывает исключение, а выгрузка возвращает 800 кг.
 
-Для примеров и проверок нужен Python 3.10 или новее. В работе 4 для подключения к реальному S3 понадобится клиент `boto3`.
+Проверил запуск с пустым баком, повторный запуск, полный расход топлива, назначение двигателя, загрузку до предела и выгрузку. Импорты идут от пакета `homework_05`. В примере импортов на странице курса номер папки указан как `homework_06`, а сама работа и файлы находятся в `homework_05`.
+
+Условия и заготовки опубликованы в [репозитории OTUS](https://github.com/OtusTeam/ML-Basic/tree/main/homework_05).
