@@ -1,23 +1,44 @@
-# Практика Python
+# Домашняя работа 4. Классы медиафайлов
 
-Домашние работы по Python. В каждой ветке есть решение, ход выполнения и команды запуска. В работах 1–3 выполнены 14 упражнений упрощённого варианта, работы 4 и 5 посвящены классам и наследованию.
+Спроектировал классы для аудио, видео и фотографий. Один и тот же файл можно сохранить на диск или в S3 через одинаковые методы.
 
-| Работа | Тема | Ветка |
-| --- | --- | --- |
-| 1 | Условия, циклы и строки | [homework-01-usloviya-i-cikly](https://github.com/ashermahonin/machine-learning-practice/tree/homework-01-usloviya-i-cikly) |
-| 2 | Списки и словари | [homework-02-kollekcii](https://github.com/ashermahonin/machine-learning-practice/tree/homework-02-kollekcii) |
-| 3 | Функции и аргументы | [homework-03-funkcii](https://github.com/ashermahonin/machine-learning-practice/tree/homework-03-funkcii) |
-| 4 | Классы медиафайлов и хранилищ | [homework-04-mediafaily](https://github.com/ashermahonin/machine-learning-practice/tree/homework-04-mediafaily) |
-| 5 | Транспорт и наследование | [homework-05-transport](https://github.com/ashermahonin/machine-learning-practice/tree/homework-05-transport) |
+## Как выполнял
 
-## Как открыть работу
+1. В [media.py](homework_04/media.py) вынес в `MediaFile` имя, владельца, дату создания объекта и размер в байтах. `save()` записывает содержимое и обновляет размер. Повторный вызов заменяет содержимое. `read()` читает байты, `delete()` удаляет файл и сбрасывает размер.
+2. Добавил наследников с разными метаданными. Аудио хранит длительность и частоту дискретизации. У видео есть длительность, разрешение и частота кадров, у фото есть ширина и высота. Метод `extract_features()` рассчитывает по этим полям число отсчётов, кадров или пикселей. Метаданные передаю при создании объекта.
+3. В [storage.py](homework_04/storage.py) задал общий интерфейс `Storage`. `LocalStorage` работает с директорией через `pathlib`, а `S3Storage` передаёт операции клиенту S3. Хранилище передаю самому медиафайлу при создании.
+
+## Как расширить
+
+Для нового типа файла достаточно унаследовать `MediaFile`, добавить его метаданные и реализовать `extract_features()`. Для другого способа хранения нужно реализовать три метода `Storage`: `write()`, `read()` и `delete()`. Классы файлов уже умеют работать с этим интерфейсом.
+
+## Запуск
+
+Из корня репозитория, Python 3.10 или новее.
 
 ```bash
-git clone git@github.com:ashermahonin/machine-learning-practice.git
-cd machine-learning-practice
-git switch homework-01-usloviya-i-cikly
+git switch homework-04-mediafaily
+python3 -m homework_04
+python3 proverka.py
 ```
 
-Для другой работы укажи её ветку. В каждой ветке README содержит ход выполнения, примеры и команды запуска. Проверка запускается командой `python3 proverka.py`.
+Пример записывает пробные байты во временную папку, заменяет содержимое, читает его и удаляет файл. Расчёт числа отсчётов использует метаданные из примера. Для запуска хватает стандартной библиотеки. В проверках использовал временную папку для локального диска и подставной клиент для S3.
 
-Для примеров и проверок нужен Python 3.10 или новее. В работе 4 для подключения к реальному S3 понадобится клиент `boto3`.
+Чтобы использовать S3, понадобится установленный `boto3`, существующий бакет и настроенный доступ. В примере нужно подставить свой бакет и путь к фотографии. Ширину и высоту нужно передать явно.
+
+```python
+from pathlib import Path
+
+import boto3
+
+from homework_04.media import PhotoFile
+from homework_04.storage import S3Storage
+
+storage = S3Storage(boto3.client("s3"), bucket="my-media-bucket")
+photo = PhotoFile(
+    name="photo.jpg", owner="Автор", storage=storage, width=1920, height=1080
+)
+photo.save(Path("photo.jpg").read_bytes())
+```
+
+Условия работы опубликованы в [репозитории OTUS](https://github.com/OtusTeam/ML-Basic/tree/main/homework_04).
